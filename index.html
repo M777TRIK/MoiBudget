@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071d2b">
+  <meta name="description" content="Остров мечты — уютная idle-игра про развитие собственного тропического острова.">
+  <title>Остров мечты — твой тропический рай</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Остров мечты"><span class="brand-icon">🌴</span><span>ОСТРОВ<br><b>МЕЧТЫ</b></span></a>
+      <div class="top-actions"><span class="save-state" id="saveState">● Сохранено</span><button class="icon-btn" id="soundBtn" aria-label="Звук">♫</button></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy"><span class="eyebrow">ТВОЙ МАЛЕНЬКИЙ РАЙ</span><h1>Построй<br><em>остров мечты</em></h1><p>Развивай курорт, открывай новые места и превращай тихий берег в райский уголок.</p></div>
+      <div class="island-scene" aria-label="Тропический остров"><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="sea"></div><div class="island"></div><div class="palm palm-a">🌴</div><div class="palm palm-b">🌴</div><div class="hut">🏝️</div><div class="boat">⛵</div><div class="bird">✦</div></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card"><span>💰 Монеты</span><strong id="coins">250</strong><small id="income">+1 / сек</small></article>
+      <article class="stat-card"><span>📈 Всего заработано</span><strong id="lifetime">250</strong><small>за всё время</small></article>
+      <article class="stat-card"><span>⭐ Уровень острова</span><strong id="islandLevel">1</strong><small id="islandTitle">Тихий берег</small></article>
+    </section>
+
+    <section class="quick-actions">
+      <button class="collect-btn" id="collectBtn"><span>✨</span><span><b>Собрать чаевые</b><small>Нажми и получи бонусные монеты</small></span><strong id="tapReward">+5</strong></button>
+      <div class="offline-note" id="offlineNote" hidden></div>
+    </section>
+
+    <section class="section-heading"><div><span class="eyebrow">РАЗВИВАЙСЯ</span><h2>Твой курорт</h2></div><span class="income-pill" id="totalRate">+1 мон./сек</span></section>
+    <section class="buildings" id="buildings"></section>
+
+    <section class="section-heading"><div><span class="eyebrow">МАЛЕНЬКИЕ ШАГИ</span><h2>Задания острова</h2></div><span class="progress-label" id="taskProgress">0 / 3</span></section>
+    <section class="tasks" id="tasks"></section>
+
+    <section class="bottom-card"><div class="trophy">🏆</div><div><h3>Большие мечты начинаются здесь</h3><p>Прокачивай здания, копи монеты и открывай новые возможности. Прогресс сохраняется на этом устройстве.</p></div></section>
+    <footer>ОСТРОВ МЕЧТЫ <span>•</span> небольшая игра для отдыха</footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="game.js"></script>
+</body>
+</html>
