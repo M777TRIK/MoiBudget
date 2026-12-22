@@ -39,7 +39,7 @@ private fun IslandGame() {
     var coins by remember { mutableDoubleStateOf(prefs.getFloat("coins", 250f).toDouble()) }
     var lifetime by remember { mutableDoubleStateOf(prefs.getFloat("lifetime", 250f).toDouble()) }
     var last by remember { mutableLongStateOf(prefs.getLong("last", System.currentTimeMillis())) }
-    var levels by remember { mutableStateOf(listOf(1, 0, 0, 0)) }
+    var levels by remember { mutableStateOf(prefs.getString("levels", "1,0,0,0")!!.split(",").map { it.toIntOrNull() ?: 0 }.take(4).let { it + List((4 - it.size).coerceAtLeast(0)) { 0 } }) }
     var notice by remember { mutableStateOf("Твой остров только начинает расти!") }
     val names = listOf("Пляжное кафе", "Бунгало", "Аквапарк", "Морской порт")
     val icons = listOf("🥥", "🏡", "🛝", "⛵")
@@ -100,6 +100,7 @@ private fun IslandGame() {
                                 if (coins >= price) {
                                     coins -= price
                                     levels = levels.toMutableList().also { it[i]++ }
+                                    prefs.edit().putString("levels", levels.joinToString(",")).apply()
                                     notice = "${names[i]} улучшено! Доход острова растёт."
                                     prefs.edit().putFloat("coins", coins.toFloat()).apply()
                                 } else notice = "Пока не хватает монет. Подожди немного!"
