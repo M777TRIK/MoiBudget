@@ -1,46 +1,13 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071d2b">
-  <meta name="description" content="Остров мечты — уютная idle-игра про развитие собственного тропического острова.">
-  <title>Остров мечты — твой тропический рай</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="app">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Остров мечты"><span class="brand-icon">🌴</span><span>ОСТРОВ<br><b>МЕЧТЫ</b></span></a>
-      <div class="top-actions"><span class="save-state" id="saveState">● Сохранено</span><button class="icon-btn" id="soundBtn" aria-label="Звук">♫</button></div>
-    </header>
-
-    <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">ТВОЙ МАЛЕНЬКИЙ РАЙ</span><h1>Построй<br><em>остров мечты</em></h1><p>Развивай курорт, открывай новые места и превращай тихий берег в райский уголок.</p></div>
-      <div class="island-scene" aria-label="Тропический остров"><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="sea"></div><div class="island"></div><div class="palm palm-a">🌴</div><div class="palm palm-b">🌴</div><div class="hut">🏝️</div><div class="boat">⛵</div><div class="bird">✦</div></div>
-    </section>
-
-    <section class="stats">
-      <article class="stat-card"><span>💰 Монеты</span><strong id="coins">250</strong><small id="income">+1 / сек</small></article>
-      <article class="stat-card"><span>📈 Всего заработано</span><strong id="lifetime">250</strong><small>за всё время</small></article>
-      <article class="stat-card"><span>⭐ Уровень острова</span><strong id="islandLevel">1</strong><small id="islandTitle">Тихий берег</small></article>
-    </section>
-
-    <section class="quick-actions">
-      <button class="collect-btn" id="collectBtn"><span>✨</span><span><b>Собрать чаевые</b><small>Нажми и получи бонусные монеты</small></span><strong id="tapReward">+5</strong></button>
-      <div class="offline-note" id="offlineNote" hidden></div>
-    </section>
-
-    <section class="section-heading"><div><span class="eyebrow">РАЗВИВАЙСЯ</span><h2>Твой курорт</h2></div><span class="income-pill" id="totalRate">+1 мон./сек</span></section>
-    <section class="buildings" id="buildings"></section>
-
-    <section class="section-heading"><div><span class="eyebrow">МАЛЕНЬКИЕ ШАГИ</span><h2>Задания острова</h2></div><span class="progress-label" id="taskProgress">0 / 3</span></section>
-    <section class="tasks" id="tasks"></section>
-
-    <section class="bottom-card"><div class="trophy">🏆</div><div><h3>Большие мечты начинаются здесь</h3><p>Прокачивай здания, копи монеты и открывай новые возможности. Прогресс сохраняется на этом устройстве.</p></div></section>
-    <footer>ОСТРОВ МЕЧТЫ <span>•</span> небольшая игра для отдыха</footer>
-  </main>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="game.js"></script>
-</body>
-</html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101426"><title>Ты Вайбкодер — симулятор разработчика</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="shell">
+<header class="top"><div class="logo"><span class="logo-mark">⌘</span><div><b>ТЫ ВАЙБКОДЕР</b><small>из идеи — в империю</small></div></div><div class="online">● DEV MODE</div></header>
+<section class="hero"><div><div class="kicker">ТВОЯ КАРЬЕРА НАЧИНАЕТСЯ</div><h1>Пиши меньше.<br><em>Создавай больше.</em></h1><p>Бери заказы, выбирай ИИ, исправляй баги и строй свою IT-империю.</p><div class="rank-line"><b id="rank">Стажёр</b><div class="xp"><div id="xpbar"></div></div><small id="xptext">0 / 100 XP</small></div></div><div class="hero-art"><div class="monitor"><div class="monitor-top">● ● ● <span>your-next-big-thing.ai</span></div><div class="code">const <b>dream</b> = true;<br>while (dream) {<br>&nbsp; build(<em>awesome</em>);<br>&nbsp; <b>ship</b>();<br>}<br><i>▌</i></div></div><span class="chip">AI ✨</span></div></section>
+<section class="wallet"><article><small>💵 БАЛАНС</small><b id="money">$120</b><span>деньги на счету</span></article><article><small>⚡ ЛИМИТ ИИ</small><b id="quota">25 / 25</b><span>запросов сегодня</span></article><article><small>⭐ РЕПУТАЦИЯ</small><b id="rep">0</b><span>доверие клиентов</span></article><article><small>🧠 ОПЫТ</small><b id="xp">0 XP</b><span>рост разработчика</span></article></section>
+<nav class="tabs"><button class="tab active" data-tab="desk">🖥️ Стол</button><button class="tab" data-tab="jobs">📥 Заказы <span id="jobCount" class="badge">3</span></button><button class="tab" data-tab="models">🤖 ИИ-модели</button><button class="tab" data-tab="plans">💎 Подписки</button><button class="tab" data-tab="upgrade">⚙️ Прокачка</button></nav>
+<section id="desk" class="view active"><div class="section-title"><div><div class="kicker">ТВОЯ МАСТЕРСКАЯ</div><h2>Рабочий стол</h2></div><span class="status">● система готова</span></div><div class="desk-grid"><article class="card pc-card"><small>ТВОЙ КОМПЬЮТЕР</small><h3 id="pcName">Старенький ноутбук</h3><div class="terminal"><div class="terminal-head">terminal — bash</div><div id="terminalText"><span class="green">coder@home</span>:~$ npm run dreams<br><span class="muted">Система готова к новым проектам.</span><br><span class="green">➜</span> _</div></div><div class="pc-stats">Мощность <b id="power">1x</b> · Скорость <b id="speed">обычная</b></div></article><article class="card daily"><div class="daily-icon">🎯</div><small>МИКРОЦЕЛЬ</small><h3>Первый релиз</h3><p>Заверши заказ и забери бонус.</p><b class="reward">+$50 · 25 XP</b><button id="dailyClaim" class="btn secondary" disabled>Сначала выполни заказ</button></article></div><div class="section-title"><div><div class="kicker">ИЗ ЖИЗНИ КОДЕРА</div><h2>Случайное событие</h2></div><button id="eventBtn" class="text-btn">Новое событие</button></div><div class="card event"><span id="eventIcon">☕</span><div><b id="eventTitle">Кофе остывает, дедлайн горит</b><p id="eventText">Иногда лучший дебаггер — перерыв.</p></div></div></section>
+<section id="jobs" class="view"><div class="section-title"><div><div class="kicker">КЛИЕНТЫ УЖЕ ЖДУТ</div><h2>Доска заказов</h2></div><button id="refreshJobs" class="text-btn">↻ Обновить</button></div><p class="hint">Каждый заказ тратит запросы ИИ. Сложные проекты дают больше денег, но могут принести баги.</p><div id="jobList" class="list"></div></section>
+<section id="models" class="view"><div class="section-title"><div><div class="kicker">ТВОЯ КОМАНДА ИИ</div><h2>Выбери модель</h2></div><span class="status" id="modelStatus">Активна: DeepSeek</span></div><p class="hint">У каждой модели свои сильные стороны, стоимость запроса и шанс найти баг. Это игровые характеристики, реальные API не подключены.</p><div id="modelList" class="list"></div></section>
+<section id="plans" class="view"><div class="section-title"><div><div class="kicker">БОЛЬШЕ ВОЗМОЖНОСТЕЙ</div><h2>Тарифы подписки</h2></div><span class="status" id="planStatus">Тариф: Free</span></div><p class="hint">Подписка увеличивает ежедневный лимит ИИ-запросов и открывает более мощные модели. Покупка здесь игровая — реальные деньги не списываются.</p><div id="planList" class="plans"></div></section>
+<section id="upgrade" class="view"><div class="section-title"><div><div class="kicker">ИНВЕСТИРУЙ В СЕБЯ</div><h2>Прокачка</h2></div></div><div id="upgradeList" class="list"></div><div class="card studio"><span>🏢</span><div><small>БОЛЬШАЯ ЦЕЛЬ</small><h3>Открыть свою студию</h3><p>Собери капитал, репутацию и опыт.</p><b id="studioProgress">$120 / $5 000</b><div class="progress"><div id="studioBar"></div></div></div></div></section>
+<footer>ТЫ ВАЙБКОДЕР <span>•</span> прототип 0.2 <button id="reset" class="text-btn">Сбросить прогресс</button></footer></main><div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div id="modalContent"></div></div></div><div id="toast" class="toast"></div><script src="game.js"></script></body></html>
