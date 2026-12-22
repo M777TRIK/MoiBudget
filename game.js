@@ -63,7 +63,7 @@ function finishJob(j){
    {q:'После обновления страницы данные пропадают. Что добавить?',opts:['Сохранение в localStorage или базу','Ещё одну анимацию','Тень для карточек'],correct:0,why:'Данные нужно сохранять между перезагрузками.'},
    {q:'В консоли ошибка: Cannot read properties of null. Что делать?',opts:['Проверить, найден ли элемент DOM','Увеличить шрифт','Поменять иконку'],correct:0,why:'Селектор не нашёл элемент: проверяем id и момент запуска скрипта.'}
   ];
-  const q=puzzles[Math.floor(Math.random()*puzzles.length)];
+  const base=puzzles[Math.floor(Math.random()*puzzles.length)];const order=[0,1,2].sort(()=>Math.random()-.5);const q={...base,opts:order.map(i=>base.opts[i]),correct:order.indexOf(base.correct)};
   $('modalContent').innerHTML='<div class="kicker">DEBUG CHALLENGE · '+m.name+'</div><h2>🐛 Нашёлся баг!</h2><p>'+q.q+'</p><div class="debug-options">'+q.opts.map((x,i)=>'<button class="debug-option" data-answer="'+i+'">'+x+'</button>').join('')+'</div><p class="hint">Выбери правильное решение. За успешный дебаг получишь полную оплату.</p>';
   $('modalContent').querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{const ok=+btn.dataset.answer===q.correct;finish(ok,false,q.why)});
  }
