@@ -17,20 +17,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Extract project
-        run: unzip -q MoiBudget_Android_Source.zip
-      - name: Configure Java and Kotlin JVM targets
+      - name: Extract project and set Java target
         run: |
-          cat > /tmp/jvm17.gradle <<'EOF'
-          allprojects {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                  sourceCompatibility = '17'
-                  targetCompatibility = '17'
+          unzip -q MoiBudget_Android_Source.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("MoiBudget/app/build.gradle.kts")
+          s = p.read_text()
+          block = """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
               }
-          }
-          EOF
+          """
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in s:
+              s, n = re.subn(r"android\\s*\\{", block, s, count=1)
+              if n != 1:
+                  raise SystemExit("Could not locate android { block in app/build.gradle.kts")
+              p.write_text(s)
+          print(p.read_text())
+          PY
       - name: Build debug APK
-        run: gradle -p MoiBudget --init-script /tmp/jvm17.gradle assembleDebug
+        run: gradle -p MoiBudget assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
