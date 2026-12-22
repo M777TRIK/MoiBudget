@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('en-CA');
-const defaults={money:120,rep:0,xp:0,pc:0,skill:0,plan:'free',planUntil:0,model:'deepseek',used:0,day:today(),completed:0,daily:false,jobs:[],lastEvent:0};
+const defaults={money:120,rep:0,xp:0,pc:0,skill:0,plan:'free',planUntil:0,model:'deepseek',used:0,day:today(),completed:0,daily:false,jobs:[],lastEvent:0,achievements:[]};
 let s=load(),toastTimer;
 const plans=[
 {id:'free',name:'Free',price:0,limit:25,models:['chatgpt','gemini','deepseek','qwen'],features:['25 запросов ИИ в день','Базовые модели','Обычная скорость'],label:'Стартовый тариф'},
@@ -38,7 +38,23 @@ function nextXp(){return s.xp<100?100:s.xp<300?300:s.xp<650?650:s.xp<1200?1200:s
 function fmt(n){return Math.floor(n).toLocaleString('ru-RU')}
 function notify(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2100)}
 function currentModel(){return models.find(m=>m.id===s.model)||models[3]}
-function render(){dailyReset();const p=plan(),m=currentModel();$('money').textContent='$'+fmt(s.money);$('quota').textContent=fmt(Math.max(0,limit()-s.used))+' / '+fmt(limit());$('rep').textContent=fmt(s.rep);$('xp').textContent=fmt(s.xp)+' XP';$('rank').textContent=rank();const prev=s.xp<100?0:s.xp<300?100:s.xp<650?300:s.xp<1200?650:s.xp<2200?1200:2200;$('xpbar').style.width=Math.min(100,(s.xp-prev)/(nextXp()-prev)*100)+'%';$('xptext').textContent=fmt(s.xp-prev)+' / '+fmt(nextXp()-prev)+' XP';$('pcName').textContent=['Старенький ноутбук','Игровой ноутбук','Рабочая станция','AI-суперстанция'][s.pc];$('power').textContent=(s.pc+1)+'x';$('speed').textContent=['обычная','быстрая','турбо','космическая'][s.pc];$('dailyClaim').disabled=!s.completed||s.daily;$('dailyClaim').textContent=s.daily?'Награда получена':s.completed?'Забрать бонус +$50':'Сначала выполни заказ';$('studioProgress').textContent='$'+fmt(s.money)+' / $5 000';$('studioBar').style.width=Math.min(100,s.money/50)+'%';$('modelStatus').textContent='Активна: '+m.name;$('planStatus').textContent='Тариф: '+p.name;$('jobCount').textContent=jobs.filter(j=>!s.jobs.includes(j.id)).length;renderJobs();renderModels();renderPlans();renderUpgrades()}
+const achievements=[
+{id:'first',icon:'🚀',name:'Первый релиз',desc:'Выполни первый заказ',test:()=>s.completed>=1},
+{id:'busy',icon:'🧑‍💻',name:'В потоке',desc:'Выполни 3 заказа',test:()=>s.completed>=3},
+{id:'reputation',icon:'⭐',name:'Своё имя',desc:'Набери 50 репутации',test:()=>s.rep>=50},
+{id:'rich',icon:'💰',name:'Первый капитал',desc:'Накопи $1 000',test:()=>s.money>=1000},
+{id:'level',icon:'🎓',name:'Уже не новичок',desc:'Получи 300 XP',test:()=>s.xp>=300},
+{id:'studio',icon:'🏢',name:'Студийный босс',desc:'Накопи $5 000',test:()=>s.money>=5000}
+];
+function renderAchievements(){
+ const unlocked=new Set(s.achievements||[]);let changed=false;
+ achievements.forEach(a=>{if(!unlocked.has(a.id)&&a.test()){unlocked.add(a.id);changed=true;notify('Достижение: '+a.name+'!')}});
+ s.achievements=[...unlocked];
+ $('achievementCount').textContent=unlocked.size+' / '+achievements.length;
+ $('achievementList').innerHTML=achievements.map(a=>'<article class="achievement '+(unlocked.has(a.id)?'':'locked')+'"><div class="achievement-icon">'+(unlocked.has(a.id)?a.icon:'🔒')+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div></article>').join('');
+ if(changed)save();
+}
+function render(){dailyReset();const p=plan(),m=currentModel();renderAchievements();$('money').textContent='$'+fmt(s.money);$('quota').textContent=fmt(Math.max(0,limit()-s.used))+' / '+fmt(limit());$('rep').textContent=fmt(s.rep);$('xp').textContent=fmt(s.xp)+' XP';$('rank').textContent=rank();const prev=s.xp<100?0:s.xp<300?100:s.xp<650?300:s.xp<1200?650:s.xp<2200?1200:2200;$('xpbar').style.width=Math.min(100,(s.xp-prev)/(nextXp()-prev)*100)+'%';$('xptext').textContent=fmt(s.xp-prev)+' / '+fmt(nextXp()-prev)+' XP';$('pcName').textContent=['Старенький ноутбук','Игровой ноутбук','Рабочая станция','AI-суперстанция'][s.pc];$('power').textContent=(s.pc+1)+'x';$('speed').textContent=['обычная','быстрая','турбо','космическая'][s.pc];$('dailyClaim').disabled=!s.completed||s.daily;$('dailyClaim').textContent=s.daily?'Награда получена':s.completed?'Забрать бонус +$50':'Сначала выполни заказ';$('studioProgress').textContent='$'+fmt(s.money)+' / $5 000';$('studioBar').style.width=Math.min(100,s.money/50)+'%';$('modelStatus').textContent='Активна: '+m.name;$('planStatus').textContent='Тариф: '+p.name;$('jobCount').textContent=jobs.filter(j=>!s.jobs.includes(j.id)).length;renderJobs();renderModels();renderPlans();renderUpgrades()}
 function renderJobs(){const arr=jobs.filter(j=>!s.jobs.includes(j.id));$('jobList').innerHTML=arr.length?arr.map(j=>'<article class="job-card"><div class="job-icon">'+j.icon+'</div><div class="job-copy"><h3>'+j.name+' <span class="tag">'+j.diff+'</span></h3><p>'+j.desc+'</p><div class="meta"><span>👤 '+j.client+'</span><span>⚡ '+j.cost+' запросов</span><span>⭐ '+j.rep+' реп.</span></div></div><div class="action"><strong>+$'+j.pay+'</strong><button class="primary" data-job="'+j.id+'">Взять заказ</button></div></article>').join(''):'<article class="card" style="padding:20px">Все доступные заказы выполнены. Скоро появятся новые!</article>';$('jobList').querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>startJob(+b.dataset.job))}
 function renderModels(){const p=plan();$('modelList').innerHTML=models.map(m=>{const allowed=p.models.includes(m.id),active=s.model===m.id;return '<article class="model-card '+(active?'selected':'')+'"><div class="model-icon">'+m.icon+'</div><div class="model-copy"><h3>'+m.name+' '+(active?'<span class="tag">ВЫБРАНА</span>':'')+'</h3><p>'+m.desc+'</p><div class="meta"><span class="strength">'+m.strength+'</span><span>⚡ '+m.speed+'</span><span>Расход: '+m.cost+' ед.</span></div></div><div class="action">'+(allowed?'<button class="primary" data-model="'+m.id+'" '+(active?'disabled':'')+'>'+(active?'Активна':'Выбрать')+'</button>':'<span class="tag">Нужен '+(m.plan==='plus'?'Plus':'Pro')+'</span>')+'</div></article>'}).join('');$('modelList').querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{s.model=b.dataset.model;save();render();notify('Выбрана модель '+currentModel().name)})}
 function renderPlans(){$('planList').innerHTML=plans.map(p=>{const active=s.plan===p.id;const until=active&&p.id!=='free'?' · до '+new Date(s.planUntil).toLocaleDateString('ru-RU'):'';return '<article class="plan-card '+(p.id==='plus'?'featured':'')+'"><div class="plan-label">'+p.label+'</div><h3>'+p.name+'</h3><div class="plan-price">'+(p.price?'$'+fmt(p.price):'Бесплатно')+' <small>'+(p.price?'/ 30 дней':'навсегда')+'</small></div><ul>'+p.features.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="primary '+(active?'current':'')+'" data-plan="'+p.id+'" '+(active?'disabled':'')+'>'+(active?'Текущий тариф'+until:p.price?'Подключить за $'+fmt(p.price):'Перейти на Free')+'</button></article>'}).join('');$('planList').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>buyPlan(b.dataset.plan))}
@@ -51,7 +67,7 @@ function finishJob(j){
  const terminal=$('terminalText');
  const steps=['Анализирую техническое задание…','Подбираю архитектуру проекта…','Генерирую компоненты и стили…','Запускаю тесты и проверку…'];
  $('modalContent').innerHTML='<div class="kicker">AI BUILD PROCESS</div><h2>ИИ пишет код<span class="build-dots">…</span></h2><p id="buildStep">Подключаю '+m.name+' и готовлю проект.</p><div class="progress"><div id="buildBar" style="width:0%"></div></div><div class="terminal" style="margin-top:14px"><div class="terminal-head">build.log</div><div id="buildLog" class="terminal-text">> init project<br>> connect '+m.name+'</div></div>';
- $('modal').classList.remove('hidden');
+ $('modal').classList.remove('hidden');buildRunning=true;$('closeModal').style.display='none';
  let step=0;const timer=setInterval(()=>{step++;const bar=$('buildBar');if(bar)bar.style.width=(step/steps.length*100)+'%';const label=$('buildStep');if(label)label.textContent=steps[Math.min(step-1,steps.length-1)];const log=$('buildLog');if(log)log.innerHTML+=' <br>> '+steps[Math.min(step-1,steps.length-1)];if(step>=steps.length){clearInterval(timer);beginDebug()}},650);
  function beginDebug(){
   const quality=Math.min(.96,.56+m.quality/100+s.pc*.055+s.skill*.045+(s.plan==='pro'?.08:s.plan==='plus'?.04:0));
@@ -68,6 +84,7 @@ function finishJob(j){
   $('modalContent').querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{const ok=+btn.dataset.answer===q.correct;finish(ok,false,q.why)});
  }
  function finish(solved,noBug,why){
+  buildRunning=false;$('closeModal').style.display='block';
   const success=solved||noBug;
   const bonus=Math.floor(j.pay*(success?1:.35));
   const rep=success?j.rep:Math.floor(j.rep*.3),xp=success?j.xp:Math.floor(j.xp*.45);
@@ -79,7 +96,18 @@ function finishJob(j){
 }
 function upgrade(id){const u=upgrades.find(x=>x.id===id),lv=id==='pc'?s.pc:s.skill,cost=u.cost*(lv+1);if(lv>=u.max||s.money<cost)return;s.money-=cost;if(id==='pc')s.pc++;else s.skill++;save();render();notify(u.name+' улучшено!')}
 function showModal(title,body,items,action){$('modalContent').innerHTML='<div class="kicker">ПОДТВЕРЖДЕНИЕ</div><h2>'+title+'</h2><p>'+body+'</p><div class="modal-result">'+items.map(x=>'<span class="reward-pill">'+x+'</span>').join('')+'</div><button id="modalAction" class="btn primary">'+(action?'Подтвердить':'Отлично')+'</button>';$('modal').classList.remove('hidden');$('modalAction').onclick=()=>{$('modal').classList.add('hidden');if(action)action()}}
-$('closeModal').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
+let buildRunning=false;
+$('closeModal').onclick=()=>{if(!buildRunning)$('modal').classList.add('hidden')};
+$('modal').onclick=e=>{if(e.target===$('modal')&&!buildRunning)$('modal').classList.add('hidden')};
+async function requestLandscape(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+  notify('Поворачиваю экран…');
+ }catch(e){notify('Поверни телефон вручную — автоповорот недоступен в этом браузере.')}
+}
+$('tryLandscape').onclick=requestLandscape;
+window.addEventListener('orientationchange',()=>{if(window.matchMedia('(orientation:landscape)').matches)notify('Горизонтальный режим включён')});
 $('dailyClaim').onclick=()=>{if(!s.completed||s.daily)return;s.daily=true;s.money+=50;s.xp+=25;save();render();notify('Бонус получен: +$50 и 25 XP')};
 const events=[['☕','Кофе остывает, дедлайн горит','Перерыв восстановил силы. Ты снова готов кодить.'],['🐛','Баг на ровном месте','Ты нашёл ошибку до того, как её заметил клиент. +5 репутации!'],['💡','Внезапное озарение','Новая идея помогла улучшить навык. +10 XP!'],['📨','Клиент прислал ТЗ','В ТЗ всего 2 строчки. Приложение должно быть как Uber, только лучше.'],['🧯','Прод упал','К счастью, это учебный сервер. Ничего страшного не произошло.']];
 $('eventBtn').onclick=()=>{const e=events[Math.floor(Math.random()*events.length)];$('eventIcon').textContent=e[0];$('eventTitle').textContent=e[1];$('eventText').textContent=e[2];if(e[1].startsWith('Баг'))s.rep+=5;if(e[1].startsWith('Внезапное'))s.xp+=10;save();render();notify('Событие: '+e[1])};
