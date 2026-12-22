@@ -45,14 +45,45 @@ function renderPlans(){$('planList').innerHTML=plans.map(p=>{const active=s.plan
 function buyPlan(id){const p=plans.find(x=>x.id===id);if(!p||id===s.plan)return;if(id==='free'){s.plan='free';s.planUntil=0;if(!p.models.includes(s.model))s.model='deepseek';save();render();notify('Перешёл на Free');return}if(s.money<p.price){notify('Не хватает игровых денег: нужно $'+fmt(p.price));return}showModal('Подписка '+p.name,'Подключить тариф '+p.name+' на 30 дней? С баланса спишется $'+fmt(p.price)+'. Реальные деньги не списываются.',['Лимит: '+p.limit+' запросов в день','Стоимость: $'+fmt(p.price)+' игровых денег','Срок: 30 дней'],()=>{s.money-=p.price;s.plan=id;s.planUntil=Date.now()+30*24*60*60*1000;s.used=0;save();render();notify('Тариф '+p.name+' активирован!')})}
 function renderUpgrades(){$('upgradeList').innerHTML=upgrades.map(u=>{const lv=u.id==='pc'?s.pc:s.skill,done=lv>=u.max,cost=u.cost*(lv+1);return '<article class="upgrade-item"><div class="upgrade-icon">'+u.icon+'</div><div class="upgrade-copy"><h3>'+u.name+' · уровень '+lv+'/'+u.max+'</h3><p>'+u.desc+'</p><small>'+u.stat+'</small></div><div class="action"><button class="primary" data-up="'+u.id+'" '+(done||s.money<cost?'disabled':'')+'>'+(done?'MAX':'$'+fmt(cost))+'</button></div></article>'}).join('');$('upgradeList').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>upgrade(b.dataset.up))}
 function startJob(id){const j=jobs.find(x=>x.id===id),m=currentModel();if(!j)return;if(limit()-s.used<j.cost){notify('Лимит запросов исчерпан. Подожди сброса или выбери тариф выше.');return}showModal(j.icon+' '+j.name,'Заказчик: '+j.client+'. ИИ-модель '+m.name+' потратит '+j.cost+' запросов. Готов приступить?', ['Оплата: +$'+j.pay,'Репутация: +'+j.rep,'Опыт: +'+j.xp+' XP'],()=>finishJob(j))}
-function finishJob(j){const m=currentModel();s.used+=j.cost;s.jobs.push(j.id);const chance=Math.min(.96,.57+m.quality/100+s.pc*.055+s.skill*.045+(s.plan==='pro'?.08:s.plan==='plus'?.04:0));const success=Math.random()<chance;const bonus=Math.floor(j.pay*(success?1:.35));s.money+=bonus;s.rep+=success?j.rep:Math.floor(j.rep*.3);s.xp+=success?j.xp:Math.floor(j.xp*.45);s.completed++;$('terminalText').innerHTML='<span class="green">coder@home</span>:~$ ai.build("'+j.name+'")<br><span class="muted">Модель: '+m.name+' · Проверка кода...</span><br><span class="'+(success?'green':'muted')+'">'+(success?'✓ Сборка прошла! Клиент доволен.':'⚠ Нашлись баги, но проект удалось сдать с замечаниями.')+'</span>';save();render();showModal(success?'🚀 Релиз готов!':'🐛 Баги найдены, но заказ сдан',success?'Ты справился! Клиент оставил хороший отзыв.':'Ты потратил время на исправления. В следующий раз попробуй другую модель или прокачай навыки.',['Получено: +$'+bonus,'Репутация: +'+(success?j.rep:Math.floor(j.rep*.3)),'Опыт: +'+(success?j.xp:Math.floor(j.xp*.45))],null)}
+function finishJob(j){
+ const m=currentModel();
+ s.used+=j.cost;s.jobs.push(j.id);save();render();
+ const terminal=$('terminalText');
+ const steps=['Анализирую техническое задание…','Подбираю архитектуру проекта…','Генерирую компоненты и стили…','Запускаю тесты и проверку…'];
+ $('modalContent').innerHTML='<div class="kicker">AI BUILD PROCESS</div><h2>ИИ пишет код<span class="build-dots">…</span></h2><p id="buildStep">Подключаю '+m.name+' и готовлю проект.</p><div class="progress"><div id="buildBar" style="width:0%"></div></div><div class="terminal" style="margin-top:14px"><div class="terminal-head">build.log</div><div id="buildLog" class="terminal-text">> init project<br>> connect '+m.name+'</div></div>';
+ $('modal').classList.remove('hidden');
+ let step=0;const timer=setInterval(()=>{step++;const bar=$('buildBar');if(bar)bar.style.width=(step/steps.length*100)+'%';const label=$('buildStep');if(label)label.textContent=steps[Math.min(step-1,steps.length-1)];const log=$('buildLog');if(log)log.innerHTML+=' <br>> '+steps[Math.min(step-1,steps.length-1)];if(step>=steps.length){clearInterval(timer);beginDebug()}},650);
+ function beginDebug(){
+  const quality=Math.min(.96,.56+m.quality/100+s.pc*.055+s.skill*.045+(s.plan==='pro'?.08:s.plan==='plus'?.04:0));
+  const hasBug=Math.random()>(quality);
+  if(!hasBug){finish(true,true);return}
+  const puzzles=[
+   {q:'Тест упал: кнопка не реагирует на нажатие. Что проверим первым?',opts:['Обработчик события click','Цвет фона страницы','Название папки проекта'],correct:0,why:'У кнопки должен быть подключён обработчик события click.'},
+   {q:'На телефоне блок вылезает за экран. Где искать проблему?',opts:['В адаптивной ширине и overflow','В тексте заголовка','В имени переменной'],correct:0,why:'Проверяем ширину контейнера, media queries и overflow.'},
+   {q:'После обновления страницы данные пропадают. Что добавить?',opts:['Сохранение в localStorage или базу','Ещё одну анимацию','Тень для карточек'],correct:0,why:'Данные нужно сохранять между перезагрузками.'},
+   {q:'В консоли ошибка: Cannot read properties of null. Что делать?',opts:['Проверить, найден ли элемент DOM','Увеличить шрифт','Поменять иконку'],correct:0,why:'Селектор не нашёл элемент: проверяем id и момент запуска скрипта.'}
+  ];
+  const q=puzzles[Math.floor(Math.random()*puzzles.length)];
+  $('modalContent').innerHTML='<div class="kicker">DEBUG CHALLENGE · '+m.name+'</div><h2>🐛 Нашёлся баг!</h2><p>'+q.q+'</p><div class="debug-options">'+q.opts.map((x,i)=>'<button class="debug-option" data-answer="'+i+'">'+x+'</button>').join('')+'</div><p class="hint">Выбери правильное решение. За успешный дебаг получишь полную оплату.</p>';
+  $('modalContent').querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>{const ok=+btn.dataset.answer===q.correct;finish(ok,false,q.why)});
+ }
+ function finish(solved,noBug,why){
+  const success=solved||noBug;
+  const bonus=Math.floor(j.pay*(success?1:.35));
+  const rep=success?j.rep:Math.floor(j.rep*.3),xp=success?j.xp:Math.floor(j.xp*.45);
+  s.money+=bonus;s.rep+=rep;s.xp+=xp;s.completed++;
+  terminal.innerHTML='<span class="green">coder@home</span>:~$ deploy '+j.name+'<br><span class="'+(success?'green':'muted')+'">'+(noBug?'✓ Все тесты пройдены!':success?'✓ Баг исправлен: '+why:'⚠ Баг остался. Клиент принял проект с замечаниями.')+'</span>';
+  save();render();
+  showModal(noBug?'🚀 Релиз без ошибок':success?'🛠️ Баг исправлен!':'🐛 Проект с замечаниями',noBug?'ИИ собрал проект, все тесты прошли.':success?'Ты нашёл решение и успешно исправил ошибку.':why+' Попробуй прокачать навык или выбрать другую модель в следующем заказе.',['Оплата: +$'+bonus,'Репутация: +'+rep,'Опыт: +'+xp+' XP'],null);
+ }
+}
 function upgrade(id){const u=upgrades.find(x=>x.id===id),lv=id==='pc'?s.pc:s.skill,cost=u.cost*(lv+1);if(lv>=u.max||s.money<cost)return;s.money-=cost;if(id==='pc')s.pc++;else s.skill++;save();render();notify(u.name+' улучшено!')}
 function showModal(title,body,items,action){$('modalContent').innerHTML='<div class="kicker">ПОДТВЕРЖДЕНИЕ</div><h2>'+title+'</h2><p>'+body+'</p><div class="modal-result">'+items.map(x=>'<span class="reward-pill">'+x+'</span>').join('')+'</div><button id="modalAction" class="btn primary">'+(action?'Подтвердить':'Отлично')+'</button>';$('modal').classList.remove('hidden');$('modalAction').onclick=()=>{$('modal').classList.add('hidden');if(action)action()}}
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
 $('dailyClaim').onclick=()=>{if(!s.completed||s.daily)return;s.daily=true;s.money+=50;s.xp+=25;save();render();notify('Бонус получен: +$50 и 25 XP')};
 const events=[['☕','Кофе остывает, дедлайн горит','Перерыв восстановил силы. Ты снова готов кодить.'],['🐛','Баг на ровном месте','Ты нашёл ошибку до того, как её заметил клиент. +5 репутации!'],['💡','Внезапное озарение','Новая идея помогла улучшить навык. +10 XP!'],['📨','Клиент прислал ТЗ','В ТЗ всего 2 строчки. Приложение должно быть как Uber, только лучше.'],['🧯','Прод упал','К счастью, это учебный сервер. Ничего страшного не произошло.']];
 $('eventBtn').onclick=()=>{const e=events[Math.floor(Math.random()*events.length)];$('eventIcon').textContent=e[0];$('eventTitle').textContent=e[1];$('eventText').textContent=e[2];if(e[1].startsWith('Баг'))s.rep+=5;if(e[1].startsWith('Внезапное'))s.xp+=10;save();render();notify('Событие: '+e[1])};
-$('refreshJobs').onclick=()=>notify('Новые заказы появятся после обновления сезона!');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('refreshJobs').onclick=()=>{if(s.jobs.length<jobs.length){notify('Сначала выполни оставшиеся заказы.');return}s.jobs=[];save();render();notify('Новая неделя! Заказы снова доступны.');};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
 $('reset').onclick=()=>showModal('Сбросить прогресс?','Все деньги, опыт, заказы и подписка будут удалены.',['Это действие нельзя отменить'],()=>{localStorage.removeItem('vibecoderSave');s={...defaults,jobs:[]};render();notify('Прогресс сброшен')});
 dailyReset();render();save();
 })();
